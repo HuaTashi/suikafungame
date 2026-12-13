@@ -8,7 +8,6 @@
   #game-container { position: relative; }
   canvas { background: #fdfbf7; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.3); cursor: crosshair; }
 </style>
-<!-- Подключаем физический движок Matter.js -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
 </head>
 <body>
@@ -17,8 +16,9 @@
 <script>
   const { Engine, Render, Runner, World, Bodies, Events, Composite } = Matter;
 
-  const width = 450;
-  const height = 700;
+  // Увеличили поле
+  const width = 500;
+  const height = 800;
 
   const engine = Engine.create();
   const world = engine.world;
@@ -34,23 +34,22 @@
     }
   });
 
-  // Границы (стены и пол)
   const wallOptions = { isStatic: true, render: { fillStyle: '#bdc3c7' } };
   const ground = Bodies.rectangle(width/2, height + 25, width, 50, wallOptions);
   const leftWall = Bodies.rectangle(-25, height/2, 50, height, wallOptions);
   const rightWall = Bodies.rectangle(width + 25, height/2, 50, height, wallOptions);
   World.add(world, [ground, leftWall, rightWall]);
 
-  // 8 Уровней артефактов
+  // Новый порядок: Меч и Веер наверху
   const levels = [
-    { r: 15, emoji: '🪷', color: '#ffb7b2' }, 
-    { r: 22, emoji: '🎋', color: '#b5ead7' }, 
-    { r: 30, emoji: '🪭', color: '#c7ceea' }, 
-    { r: 40, emoji: '🏺', color: '#e2f0cb' }, 
-    { r: 50, emoji: '⚔️', color: '#ffdac1' }, 
-    { r: 60, emoji: '🐉', color: '#ff9aa2' }, 
-    { r: 70, emoji: '🧙‍♂️', color: '#d4a5a5' }, 
-    { r: 85, emoji: '☯️', color: '#9b59b6' }  
+    { r: 20, emoji: '🪷', color: '#ffb7b2' }, 
+    { r: 28, emoji: '🎋', color: '#b5ead7' }, 
+    { r: 36, emoji: '🎴', color: '#c7ceea' }, 
+    { r: 46, emoji: '🏺', color: '#e2f0cb' }, 
+    { r: 56, emoji: '🥁', color: '#ffdac1' }, 
+    { r: 66, emoji: '🧺', color: '#ff9aa2' }, 
+    { r: 76, emoji: '🪭', color: '#d4a5a5' },  // Чжунли Цюань (Веер)
+    { r: 86, emoji: '⚔️', color: '#9b59b6' }   // Люй Дунбинь (Меч)
   ];
 
   let currentLevel = 0;
@@ -67,7 +66,6 @@
     return ball;
   }
 
-  // Логика слияния
   Events.on(engine, 'collisionStart', (event) => {
     const pairs = event.pairs;
     for (let i = 0; i < pairs.length; i++) {
@@ -90,7 +88,6 @@
     }
   });
 
-  // Отрисовка эмодзи поверх шариков
   Events.on(render, 'afterRender', function() {
     const context = render.context;
     const bodies = Composite.allBodies(world);
@@ -106,7 +103,6 @@
     });
   });
 
-  // Сброс шарика по клику
   render.canvas.addEventListener('click', (e) => {
     if (!canDrop) return;
     const rect = render.canvas.getBoundingClientRect();
@@ -119,7 +115,7 @@
     canDrop = false;
     
     setTimeout(() => {
-      currentLevel = Math.floor(Math.random() * 3); // Падают только первые 3 уровня
+      currentLevel = Math.floor(Math.random() * 3); 
       canDrop = true;
     }, 400);
   });
@@ -129,4 +125,4 @@
   Runner.run(runner, engine);
 </script>
 </body>
-  </html>
+</html>
